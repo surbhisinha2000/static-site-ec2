@@ -1,0 +1,5 @@
+*.pem
+*.key
+.env
+site/version.txt
+.DS_Store

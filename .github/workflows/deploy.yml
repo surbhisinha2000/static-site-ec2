@@ -1,0 +1,82 @@
+name: Deploy static site to EC2
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-ec2
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      EC2_HOST: ${{ secrets.EC2_HOST }}
+      EC2_USER: ${{ secrets.EC2_USER }}
+      SG_ID: ${{ secrets.AWS_SG_ID }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate entry point
+        run: |
+          for f in index.html styles.css script.js; do
+            test -s "site/$f" || { echo "Missing or empty: site/$f"; exit 1; }
+          done
+          echo "${GITHUB_SHA::7}" > site/version.txt
+
+      - name: Configure SSH
+        env:
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          EC2_KNOWN_HOSTS: ${{ secrets.EC2_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/ec2.pem
+          chmod 600 ~/.ssh/ec2.pem
+          printf '%s\n' "$EC2_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: AWS login
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      # Port 22 stays restricted to your IP; this runner gets access only while it deploys.
+      - name: Allow this runner's IP on port 22
+        run: |
+          RUNNER_IP=$(curl -fsS https://checkip.amazonaws.com)
+          echo "RUNNER_IP=$RUNNER_IP" >> "$GITHUB_ENV"
+          aws ec2 authorize-security-group-ingress --group-id "$SG_ID" \
+            --protocol tcp --port 22 --cidr "$RUNNER_IP/32" > /dev/null
+
+      - name: Transfer files
+        run: |
+          SSH_OPTS="-i $HOME/.ssh/ec2.pem -o StrictHostKeyChecking=yes -o ConnectTimeout=20"
+          ssh $SSH_OPTS "$EC2_USER@$EC2_HOST" 'rm -rf /tmp/site && mkdir /tmp/site'
+          scp $SSH_OPTS -r site/. "$EC2_USER@$EC2_HOST:/tmp/site/"
+
+      - name: Publish, test and reload Nginx
+        run: |
+          ssh -i ~/.ssh/ec2.pem -o StrictHostKeyChecking=yes "$EC2_USER@$EC2_HOST" '
+            set -e
+            sudo rsync -r --delete --chmod=D755,F644 /tmp/site/ /var/www/html/
+            rm -rf /tmp/site
+            sudo nginx -t
+            sudo systemctl reload nginx
+          '
+
+      - name: Check the live site
+        run: test "$(curl -fsS --retry 3 "http://$EC2_HOST/version.txt")" = "${GITHUB_SHA::7}"
+
+      - name: Remove this runner's IP
+        if: always() && env.RUNNER_IP != ''
+        run: |
+          aws ec2 revoke-security-group-ingress --group-id "$SG_ID" \
+            --protocol tcp --port 22 --cidr "$RUNNER_IP/32" > /dev/null

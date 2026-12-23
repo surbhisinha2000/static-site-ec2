@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Portfolio of Surbhi Sinha, biotechnology engineer learning DevOps.">
+  <title>Surbhi Sinha | Biotechnology and DevOps</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="bar">
+    <a class="name" href="#main">Surbhi Sinha</a>
+    <button id="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav id="nav" aria-label="Main">
+      <a href="#project">Project</a>
+      <a href="#skills">Skills</a>
+      <a href="#background">Background</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <h1>From lab benches to live systems.</h1>
+      <p>I'm a biotechnology engineer working with Linux, containers and automation. This page is built, tested and deployed by its own pipeline.</p>
+      <a class="button" href="#project">See the project</a>
+    </section>
+
+    <section id="project">
+      <h2>Self-healing Kubernetes platform</h2>
+      <p class="lead">My Scaler DevOps project, based on the Jidoka idea: detect a fault, stop, and fix it.</p>
+      <dl class="results">
+        <div><dt>Recovery time</dt><dd>Under 90 seconds</dd></div>
+        <div><dt>Simulated failures recovered</dt><dd>5 of 6</dd></div>
+        <div><dt>Infrastructure setup</dt><dd>3 hours to 10 minutes</dd></div>
+      </dl>
+      <p>Built with k3s, Docker, Helm, Ansible, Python, Prometheus, Alertmanager, Grafana and Jenkins.</p>
+    </section>
+
+    <section id="skills">
+      <h2>Tools I use</h2>
+      <ul class="tools">
+        <li>Linux</li><li>Git</li><li>Python</li><li>Docker</li>
+        <li>Kubernetes</li><li>Jenkins</li><li>Prometheus</li><li>Grafana</li>
+      </ul>
+    </section>
+
+    <section id="background">
+      <h2>Background</h2>
+      <ul class="history">
+        <li><strong>B.Tech Biotechnology</strong><span>Amity University, Noida, 2020 to 2024</span></li>
+        <li><strong>Industry training</strong><span>Nitto Corporation, Ibaraki, Japan</span></li>
+        <li><strong>Microbiology internship</strong><span>Patna Medical College, Patna</span></li>
+        <li><strong>Languages</strong><span>Hindi, English, Japanese (N4)</span></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; <span id="year">2026</span> Surbhi Sinha. Running version: <span id="build">unknown</span>.</p>
+  </footer>
+</body>
+</html>

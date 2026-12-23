@@ -23,26 +23,35 @@
   <main id="main">
     <section class="hero">
       <h1>From lab benches to live systems.</h1>
-      <p>I'm a biotechnology engineer working with Linux, containers and automation. This page is built, tested and deployed by its own pipeline.</p>
+      <p>I'm a biotechnology engineer moving into DevOps. This website runs on AWS and is deployed by its own automated pipeline.</p>
       <a class="button" href="#project">See the project</a>
     </section>
 
     <section id="project">
-      <h2>Self-healing Kubernetes platform</h2>
-      <p class="lead">My Scaler DevOps project, based on the Jidoka idea: detect a fault, stop, and fix it.</p>
+      <h2>Static website deployment on AWS EC2</h2>
+      <p class="lead">Every push to the main branch updates this website automatically, with no manual file copying.</p>
       <dl class="results">
-        <div><dt>Recovery time</dt><dd>Under 90 seconds</dd></div>
-        <div><dt>Simulated failures recovered</dt><dd>5 of 6</dd></div>
-        <div><dt>Infrastructure setup</dt><dd>3 hours to 10 minutes</dd></div>
+        <div><dt>Hosting</dt><dd>AWS EC2 with Ubuntu</dd></div>
+        <div><dt>Web server</dt><dd>Nginx</dd></div>
+        <div><dt>Automation</dt><dd>GitHub Actions</dd></div>
       </dl>
-      <p>Built with k3s, Docker, Helm, Ansible, Python, Prometheus, Alertmanager, Grafana and Jenkins.</p>
+      <h3>How a change goes live</h3>
+      <ul class="history">
+        <li><strong>1. Push</strong><span>A change is pushed to the main branch on GitHub.</span></li>
+        <li><strong>2. Validate</strong><span>GitHub Actions checks that the website files are present.</span></li>
+        <li><strong>3. Transfer</strong><span>The files are copied securely to EC2 with SSH and SCP.</span></li>
+        <li><strong>4. Publish</strong><span>They are synced to the Nginx web folder.</span></li>
+        <li><strong>5. Verify</strong><span>The Nginx configuration is tested and reloaded, and the live version is checked.</span></li>
+      </ul>
+      <p><a href="https://github.com/surbhisinha2000/static-site-ec2">View the code on GitHub</a></p>
     </section>
 
     <section id="skills">
       <h2>Tools I use</h2>
       <ul class="tools">
-        <li>Linux</li><li>Git</li><li>Python</li><li>Docker</li>
-        <li>Kubernetes</li><li>Jenkins</li><li>Prometheus</li><li>Grafana</li>
+        <li>AWS EC2</li><li>GitHub Actions</li><li>Nginx</li><li>Linux</li>
+        <li>Git</li><li>Python</li><li>Docker</li><li>Kubernetes</li>
+        <li>Jenkins</li><li>Prometheus</li><li>Grafana</li><li>HTML and CSS</li>
       </ul>
     </section>
 

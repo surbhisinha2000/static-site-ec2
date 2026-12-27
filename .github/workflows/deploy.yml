@@ -24,10 +24,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Validate entry point
+      - name: Validate files
         run: |
-          for f in index.html styles.css script.js; do
-            test -s "site/$f" || { echo "Missing or empty: site/$f"; exit 1; }
+          for f in Dockerfile site/index.html site/styles.css site/script.js; do
+            test -s "$f" || { echo "Missing or empty: $f"; exit 1; }
           done
           echo "${GITHUB_SHA::7}" > site/version.txt
 
@@ -59,21 +59,24 @@ jobs:
       - name: Transfer files
         run: |
           SSH_OPTS="-i $HOME/.ssh/ec2.pem -o StrictHostKeyChecking=yes -o ConnectTimeout=20"
-          ssh $SSH_OPTS "$EC2_USER@$EC2_HOST" 'rm -rf /tmp/site && mkdir /tmp/site'
-          scp $SSH_OPTS -r site/. "$EC2_USER@$EC2_HOST:/tmp/site/"
+          ssh $SSH_OPTS "$EC2_USER@$EC2_HOST" 'rm -rf /tmp/build && mkdir /tmp/build'
+          scp $SSH_OPTS -r Dockerfile site "$EC2_USER@$EC2_HOST:/tmp/build/"
 
-      - name: Publish, test and reload Nginx
+      # The old container keeps running until the new image has built successfully.
+      - name: Build image and restart container
         run: |
           ssh -i ~/.ssh/ec2.pem -o StrictHostKeyChecking=yes "$EC2_USER@$EC2_HOST" '
             set -e
-            sudo rsync -r --delete --chmod=D755,F644 /tmp/site/ /var/www/html/
-            rm -rf /tmp/site
-            sudo nginx -t
-            sudo systemctl reload nginx
+            chmod -R a+rX /tmp/build
+            sudo docker build -t static-site /tmp/build
+            sudo docker rm -f website || true
+            sudo docker run -d --name website -p 80:80 --restart always static-site
+            rm -rf /tmp/build
+            sudo docker image prune -f
           '
 
       - name: Check the live site
-        run: test "$(curl -fsS --retry 3 "http://$EC2_HOST/version.txt")" = "${GITHUB_SHA::7}"
+        run: test "$(curl -fsS --retry 5 --retry-delay 2 --retry-all-errors "http://$EC2_HOST/version.txt")" = "${GITHUB_SHA::7}"
 
       - name: Remove this runner's IP
         if: always() && env.RUNNER_IP != ''
